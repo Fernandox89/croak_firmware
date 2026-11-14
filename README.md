@@ -35,7 +35,7 @@ LED de estado del ESP32-C3 y del ESP32 clásico (LED azul de la placa, si lo tie
 
 Antes de conectar el ESP32, mide con el multímetro el voltaje que llega a cada pin: **no debe pasar de 3.0 V**. No uses diodos Zener en las entradas: empiezan a conducir antes de 3.3 V y deforman la lectura.
 
-`pio run` compila para el ESP32 clásico; para el C3 agrega `-e esp32c3` (aparece como `/dev/ttyACM0`) y para el S3 `-e esp32s3`. Si la placa se reinicia con `Brownout detector was triggered` al encender el WiFi, la alimentación de la placa no aguanta el pico: el comando `diag` muestra la causa de cada reinicio. Si cambias un pin o una resistencia, edita solo `include/config.h`.
+`pio run` compila para el ESP32-C3 (aparece como `/dev/ttyACM0`); para el ESP32 clásico agrega `-e esp32dev` y para el S3 `-e esp32s3`. Si la placa se reinicia con `Brownout detector was triggered` al encender el WiFi, la alimentación de la placa no aguanta el pico: el comando `diag` muestra la causa de cada reinicio. Si cambias un pin o una resistencia, edita solo `include/config.h`.
 
 ## Instalación
 
