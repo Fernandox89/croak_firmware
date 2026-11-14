@@ -1,8 +1,13 @@
 {
   "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
     "devices": {
       "$deviceId": {
-        ".read": "auth != null",
+        ".read": "auth != null && (data.child('members').child(auth.uid).val() === true || (auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')))",
         "latest": {
           ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
         },
@@ -18,7 +23,20 @@
           ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
         },
         "config": {
-          ".write": "auth != null"
+          ".write": "auth != null && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['interval_s', 'thresholds'])",
+          "interval_s": {
+            ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 3600"
+          },
+          "thresholds": {
+            ".validate": "newData.hasChildren(['ph_min', 'ph_max', 'tds_max', 'turbidity_max', 'persist'])",
+            "$field": {
+              ".validate": "newData.isNumber()"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

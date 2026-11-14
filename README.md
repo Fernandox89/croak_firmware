@@ -59,9 +59,9 @@ Proyecto: **croak-monitor**. La base de datos es `https://croak-monitor-default-
 Para un proyecto nuevo:
 
 1. En tu proyecto, crea una **Realtime Database**.
-2. En **Authentication**, activa los métodos **Correo/contraseña** y **Anónimo**. El anónimo es para que la app pueda leer sin pedir login.
+2. En **Authentication**, activa el método **Correo/contraseña**. Lo usan el dispositivo y las cuentas de la app.
 3. Crea un usuario para el dispositivo, por ejemplo `croak-01@example.com`. No se envía ningún correo; solo importa que empiece con el `DEVICE_ID` seguido de `@`.
-4. Pega las reglas de `firebase/database.rules.json` en Realtime Database → Reglas. Así solo el dispositivo puede escribir sus lecturas, y la app solo puede leerlas y cambiar la configuración.
+4. Publica las reglas de `firebase/database.rules.json`. Solo el dispositivo escribe sus lecturas, y solo las cuentas vinculadas a ese dispositivo (`devices/<id>/members/<uid>`) pueden leerlas y cambiar la configuración. Para vincular una cuenta, usa `scripts/dar-acceso.sh` del repo [app_croak](https://github.com/Fernandox89/app_croak).
 
 Estructura de datos:
 
@@ -72,6 +72,8 @@ devices/croak-01/
   alerts/     eventos de alerta y de normalización
   status      online, rssi, ip, fw, uptime_s, last_seen, alerts_active
   config      lo escribe la app: { interval_s, thresholds: { ph_min, ph_max, tds_max, turbidity_max, persist } }
+  members/    cuentas con acceso: { <uid>: true } (solo desde la consola o scripts/dar-acceso.sh)
+users/<uid>/devices/   dispositivos de cada cuenta: { croak-01: true }
 ```
 
 Ejemplo de lectura:
