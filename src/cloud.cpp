@@ -262,7 +262,7 @@ void flushEvents() {
     String body;
     serializeJson(doc, body);
     if (httpRequest("POST", dbUrl("/alerts"), body, nullptr) != 200) return;
-    String text = String(e.active ? "⚠️ Croak: " : "✅ Croak: ") + e.message;
+    String text = String(e.active ? "Croak - Alerta: " : "Croak - Normalizado: ") + e.message;
     sendTelegram(text.c_str());
     memmove(pendingEvents, pendingEvents + 1, sizeof(alerts::Event) * (pendingCount - 1));
     pendingCount--;
