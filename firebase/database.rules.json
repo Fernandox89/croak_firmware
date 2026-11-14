@@ -9,13 +9,13 @@
       "$deviceId": {
         ".read": "auth != null && (data.child('members').child(auth.uid).val() === true || (auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')))",
         "latest": {
-          ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
+          ".write": "auth != null && ((auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')) || (!newData.exists() && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === true))"
         },
         "readings": {
           ".indexOn": [
             "ts"
           ],
-          ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
+          ".write": "auth != null && ((auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')) || (!newData.exists() && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === true))"
         },
         "status": {
           ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
@@ -24,7 +24,7 @@
           ".indexOn": [
             "ts"
           ],
-          ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
+          ".write": "auth != null && ((auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')) || (!newData.exists() && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === true))"
         },
         "config": {
           ".write": "auth != null && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === true",
