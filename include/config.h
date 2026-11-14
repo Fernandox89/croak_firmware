@@ -1,0 +1,47 @@
+// Configuración de hardware de Croak (ESP32-S3).
+// Todo lo que depende del circuito físico vive aquí: si cambian un pin o una resistencia, solo se toca este archivo.
+#pragma once
+
+#include <Arduino.h>
+
+#define CROAK_FW_VERSION "0.1.0"
+
+// --- Pines --------------------------------------------------------------------------------------
+// En el ESP32-S3 solo el ADC1 (GPIO 1–10) funciona con el WiFi encendido. No usar GPIO 0, 3, 45 ni 46
+// (pines de arranque), 19 y 20 (USB), ni 26–37 (memoria flash/PSRAM en muchos módulos).
+constexpr uint8_t PIN_PH = 4;         // PO del módulo PH-4502C, a través del divisor
+constexpr uint8_t PIN_TURBIDITY = 5;  // salida analógica del SEN0189, a través del divisor
+constexpr uint8_t PIN_TDS = 6;        // salida analógica del SEN0244 (máx. 2.3 V, va directo)
+constexpr uint8_t PIN_TDS_POWER = 7;  // alimenta el SEN0244 (3–6 mA): se enciende solo para medir TDS
+constexpr uint8_t PIN_ONEWIRE = 8;    // DS18B20 opcional (resistencia de ~4.7 kΩ a 3.3 V)
+
+// --- Divisores de voltaje -----------------------------------------------------------------------
+// Relación = R_abajo / (R_arriba + R_abajo). El firmware divide entre esta relación para recuperar
+// el voltaje real del sensor. Si cambian resistencias, actualicen estos valores.
+constexpr float PH_DIVIDER = 22.0f / (15.0f + 22.0f);         // 15k arriba, 22k abajo → 5.0 V = 2.97 V
+constexpr float TURBIDITY_DIVIDER = 39.0f / (22.0f + 39.0f);  // 22k arriba, 39k abajo → 4.5 V = 2.88 V
+constexpr float TDS_DIVIDER = 1.0f;                           // sin divisor
+
+// --- Adquisición --------------------------------------------------------------------------------
+constexpr uint16_t ADC_SAMPLES = 64;          // muestras por lectura; se promedia la mitad central
+constexpr uint16_t ADC_SAMPLE_GAP_US = 1500;  // separación entre muestras
+constexpr float ADC_SATURATION_MV = 3000.0f;  // por encima: lectura saturada (el ADC del S3 llega a ~3.1 V)
+constexpr float ADC_NO_SIGNAL_MV = 15.0f;     // por debajo: sensor desconectado o sin alimentación
+constexpr uint32_t TDS_SETTLE_MS = 1000;      // espera tras encender el TDS antes de medirlo
+constexpr float ASSUMED_TEMP_C = 25.0f;       // se usa si no hay DS18B20 conectado
+
+// --- Intervalos ---------------------------------------------------------------------------------
+constexpr uint32_t DEFAULT_INTERVAL_S = 10;  // cada cuánto se mide (la app puede cambiarlo)
+constexpr uint32_t MIN_INTERVAL_S = 5;
+constexpr uint32_t MAX_INTERVAL_S = 3600;
+constexpr uint32_t CONFIG_POLL_MS = 30000;   // cada cuánto se lee la configuración de Firebase
+constexpr uint32_t STATUS_PUSH_MS = 30000;   // cada cuánto se publica el estado del dispositivo
+constexpr uint8_t BACKLOG_SIZE = 60;         // lecturas que se guardan en RAM si no hay internet
+
+// --- Valores de fábrica para alertas (la app los puede cambiar) ---------------------------------
+// Son intervalos de referencia para avisar, no límites sanitarios oficiales.
+constexpr float DEFAULT_PH_MIN = 6.5f;
+constexpr float DEFAULT_PH_MAX = 8.5f;
+constexpr float DEFAULT_TDS_MAX = 1000.0f;
+constexpr float DEFAULT_TURBIDITY_MAX = 20.0f;  // índice relativo, % respecto del agua de referencia
+constexpr uint8_t DEFAULT_PERSIST = 3;          // lecturas seguidas fuera de rango antes de avisar

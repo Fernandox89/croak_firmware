@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "devices": {
+      "$deviceId": {
+        ".read": "auth != null",
+        "latest": {
+          ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
+        },
+        "readings": {
+          ".indexOn": ["ts"],
+          ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
+        },
+        "status": {
+          ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
+        },
+        "alerts": {
+          ".indexOn": ["ts"],
+          ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
+        },
+        "config": {
+          ".write": "auth != null"
+        }
+      }
+    }
+  }
+}
