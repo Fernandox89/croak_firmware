@@ -151,12 +151,17 @@ void ensureWifi() {
     return;
   }
   currentState = cloud::State::Connecting;
+  // Al arrancar se espera unos segundos antes de encender el radio: si la fuente no aguanta el pico de
+  // corriente y la placa se reinicia, así todavía se alcanza a escribir comandos en la consola.
+  if (millis() < WIFI_START_DELAY_MS) return;
   if (lastWifiAttempt && millis() - lastWifiAttempt < 15000) return;
   lastWifiAttempt = millis();
   Serial.printf("[cloud] conectando a WiFi \"%s\"...\n", ssid.c_str());
   WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_TX_POWER);  // menos potencia = picos de corriente más bajos
   WiFi.setAutoReconnect(true);
   WiFi.begin(ssid.c_str(), settings::wifiPassword().c_str());
+  WiFi.setTxPower(WIFI_TX_POWER);
 }
 
 void ensureTime() {

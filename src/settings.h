@@ -14,5 +14,7 @@ String wifiSsid();
 String wifiPassword();
 void setWifiSsid(const String& ssid);
 void setWifiPassword(const String& pass);
+/** Borra la red guardada (vuelve a la de secrets.h, si tiene). */
+void clearWifi();
 
 }  // namespace settings

@@ -38,6 +38,7 @@ void help() {
       "  intervalo <s>             segundos entre mediciones (5–3600)\n"
       "  wifi ssid <nombre>        guarda el nombre de la red (admite espacios)\n"
       "  wifi pass <clave>         guarda la contraseña y reconecta\n"
+      "  wifi borrar               borra la red guardada\n"
       "  cal                       muestra la calibración guardada\n"
       "  cal ph7corto              con el BNC del módulo en corto: fija el punto de pH 7 (sin soluciones)\n"
       "  cal ph <valor>            electrodo en una solución de pH conocido (1 o 2 puntos)\n"
@@ -75,9 +76,13 @@ void handle(String cmd) {
   } else if (lower.startsWith("intervalo ")) {
     settings::setIntervalS(cmd.substring(10).toInt(), true);
     Serial.printf("Intervalo: %lu s\n", (unsigned long)settings::intervalS());
+  } else if (lower == "wifi borrar") {
+    settings::clearWifi();
+    cloud::requestReconnect();
+    Serial.println("Red borrada.");
   } else if (lower.startsWith("wifi ssid ")) {
     settings::setWifiSsid(cmd.substring(10));
-    Serial.println("Red guardada. Ahora: wifi pass <clave>");
+    Serial.printf("Red guardada: %s. Ahora: wifi pass <clave>\n", settings::wifiSsid().c_str());
   } else if (lower.startsWith("wifi pass ")) {
     settings::setWifiPassword(cmd.substring(10));
     cloud::requestReconnect();
