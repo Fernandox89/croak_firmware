@@ -12,14 +12,18 @@
           ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
         },
         "readings": {
-          ".indexOn": ["ts"],
+          ".indexOn": [
+            "ts"
+          ],
           ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
         },
         "status": {
           ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
         },
         "alerts": {
-          ".indexOn": ["ts"],
+          ".indexOn": [
+            "ts"
+          ],
           ".write": "auth != null && auth.token.email != null && auth.token.email.beginsWith($deviceId + '@')"
         },
         "config": {
@@ -36,6 +40,12 @@
           },
           "$other": {
             ".validate": false
+          }
+        },
+        "maintenance": {
+          ".write": "auth != null && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === true",
+          "$task": {
+            ".validate": "($task === 'calibrated_at' || $task === 'tank_cleaned_at' || $task === 'probes_cleaned_at') && newData.isNumber() && newData.val() <= now + 60000"
           }
         }
       }
