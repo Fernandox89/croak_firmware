@@ -13,6 +13,9 @@
 #include "calibration.h"
 #include "config.h"
 #include "diag.h"
+#ifdef CROAK_VERIFY_TLS
+#include "root_ca.h"
+#endif
 #include "secrets_include.h"
 #include "settings.h"
 
@@ -49,12 +52,16 @@ bool firebaseConfigured() {
 bool telegramConfigured() { return strlen(TELEGRAM_BOT_TOKEN) > 0 && strlen(TELEGRAM_CHAT_ID) > 0; }
 
 // --- HTTP ---------------------------------------------------------------------------------------
-// MVP: TLS sin verificar el certificado del servidor (el tráfico va cifrado, pero no se comprueba la identidad).
-// Pendiente para el piloto: cargar el certificado raíz de Google Trust Services.
+// Con CROAK_VERIFY_TLS (entorno esp32c3_tls) se verifica el certificado del servidor contra include/root_ca.h.
+// Sin él, el tráfico va cifrado pero no se comprueba la identidad del servidor (modo del MVP).
 int httpRequest(const char* method, const String& url, const String& body, String* response,
                 const char* contentType = "application/json") {
   WiFiClientSecure client;
+#ifdef CROAK_VERIFY_TLS
+  client.setCACert(ROOT_CA_BUNDLE);
+#else
   client.setInsecure();
+#endif
   HTTPClient http;
   http.setTimeout(8000);
   if (!http.begin(client, url)) return -1;
@@ -306,6 +313,9 @@ void networkTask(void*) {
     diag::reach(diag::WifiConnected);
     if (!firebaseConfigured()) continue;
     ensureTime();
+#ifdef CROAK_VERIFY_TLS
+    if (!cloud::epochMs()) continue;  // sin hora válida no se pueden verificar las fechas del certificado
+#endif
     if (!ensureAuth()) {
       currentState = cloud::State::Error;
       continue;
