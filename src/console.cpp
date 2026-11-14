@@ -51,7 +51,8 @@ void help() {
 void status() {
   const alerts::Thresholds t = alerts::thresholds();
   Serial.printf("Firmware %s, dispositivo encendido hace %lu s\n", CROAK_FW_VERSION, millis() / 1000);
-  Serial.printf("Red: %s (WiFi \"%s\")\n", cloud::stateLabel(), settings::wifiSsid().c_str());
+  Serial.printf("Red: %s (WiFi \"%s\", contraseña %s)\n", cloud::stateLabel(), settings::wifiSsid().c_str(),
+                settings::wifiPassword().length() ? "guardada" : "sin guardar");
   Serial.printf("Intervalo: %lu s\n", (unsigned long)settings::intervalS());
   Serial.printf("Sensor de temperatura: %s\n", sensors::hasTemperatureSensor() ? "DS18B20 detectado" : "no detectado");
   Serial.printf("Umbrales: pH %.1f–%.1f, TDS <= %.0f ppm, turbidez <= %.0f %%, %u lecturas seguidas\n", t.phMin,

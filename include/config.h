@@ -48,7 +48,8 @@ constexpr uint32_t MAX_INTERVAL_S = 3600;
 constexpr uint32_t CONFIG_POLL_MS = 30000;   // cada cuánto se lee la configuración de Firebase
 constexpr uint32_t STATUS_PUSH_MS = 30000;   // cada cuánto se publica el estado del dispositivo
 constexpr uint8_t BACKLOG_SIZE = 60;
-constexpr uint32_t WIFI_START_DELAY_MS = 5000;  // espera al arrancar antes de encender el WiFi
+constexpr uint32_t WIFI_START_DELAY_MS = 5000;      // espera al arrancar antes de encender el WiFi
+constexpr uint32_t WIFI_BROWNOUT_DELAY_MS = 60000;  // espera si el arranque anterior fue por brownout
 
 // Potencia del WiFi. La máxima (19.5 dBm) provoca picos de corriente que algunos puertos USB no aguantan
 // ("Brownout detector was triggered"). 11 dBm alcanza de sobra para un módem o hotspot en la misma casa.

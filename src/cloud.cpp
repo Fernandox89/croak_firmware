@@ -4,6 +4,7 @@
 #include <HTTPClient.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include <esp_system.h>
 #include <sys/time.h>
 
 #include <atomic>
@@ -139,6 +140,8 @@ String readingJson(const Reading& r) {
 }
 
 // --- Tareas de red ------------------------------------------------------------------------------
+uint32_t wifiStartDelayMs = WIFI_START_DELAY_MS;
+
 void ensureWifi() {
   if (reconnectRequested.exchange(false)) {
     WiFi.disconnect();
@@ -153,7 +156,7 @@ void ensureWifi() {
   currentState = cloud::State::Connecting;
   // Al arrancar se espera unos segundos antes de encender el radio: si la fuente no aguanta el pico de
   // corriente y la placa se reinicia, así todavía se alcanza a escribir comandos en la consola.
-  if (millis() < WIFI_START_DELAY_MS) return;
+  if (millis() < wifiStartDelayMs) return;
   if (lastWifiAttempt && millis() - lastWifiAttempt < 15000) return;
   lastWifiAttempt = millis();
   Serial.printf("[cloud] conectando a WiFi \"%s\"...\n", ssid.c_str());
@@ -318,6 +321,14 @@ namespace cloud {
 
 void begin() {
   queue = xQueueCreate(8, sizeof(Reading));
+  if (esp_reset_reason() == ESP_RST_BROWNOUT) {
+    // La fuente no aguantó el pico del WiFi. Se da tiempo para usar la consola antes del siguiente intento.
+    wifiStartDelayMs = WIFI_BROWNOUT_DELAY_MS;
+    Serial.printf(
+        "[cloud] La placa se reinició por falta de voltaje al encender el WiFi (brownout).\n"
+        "        Usa otro cable o un cargador de pared. El WiFi esperará %lu s; mientras, la consola funciona.\n",
+        (unsigned long)(WIFI_BROWNOUT_DELAY_MS / 1000));
+  }
   if (!firebaseConfigured()) {
     Serial.println("[cloud] Firebase sin configurar (include/secrets.h): solo se mide y se muestra por serial.");
   }
