@@ -54,6 +54,10 @@ Si tu placa es una variante con PSRAM octal (por ejemplo N16R8), estos pines sig
 
 ## Firebase (plan gratuito)
 
+Proyecto: **croak-monitor**. La base de datos es `https://croak-monitor-default-rtdb.firebaseio.com` y el usuario del dispositivo `croak-01@example.com` ya existe. Sus datos están en `include/secrets.h`, que no se sube a git: pídelo a quien tenga la copia, o crea otro usuario. Las reglas se publican con `firebase deploy --only database,auth` desde esta carpeta.
+
+Para un proyecto nuevo:
+
 1. En tu proyecto, crea una **Realtime Database**.
 2. En **Authentication**, activa los métodos **Correo/contraseña** y **Anónimo**. El anónimo es para que la app pueda leer sin pedir login.
 3. Crea un usuario para el dispositivo, por ejemplo `croak-01@example.com`. No se envía ningún correo; solo importa que empiece con el `DEVICE_ID` seguido de `@`.
