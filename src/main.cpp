@@ -1,4 +1,4 @@
-// Croak — firmware del monitor de calidad del agua (pH, turbidez y TDS) para ESP32-S3.
+// Croak — firmware del monitor de calidad del agua (pH, turbidez y TDS) para ESP32 y ESP32-S3.
 //
 // Núcleo 1 (loop): consola serial y ciclo de medición.
 // Núcleo 0 (tarea "cloud"): WiFi, Firebase, alertas y Telegram.
@@ -19,10 +19,33 @@ uint32_t lastMeasure = 0;
 uint32_t seq = 0;
 bool lastReadingValid = true;
 
-// LED RGB de la placa: azul = conectando, verde = en línea, morado = sin internet,
+// LED de estado.
+// Placa con LED RGB (ESP32-S3): azul = conectando, verde = en línea, morado = sin internet,
 // amarillo = sensor sin señal, rojo = alerta activa.
+// Placa con LED de un color (ESP32 clásico): fijo = en línea, parpadeo lento = conectando,
+// destello cada 2 s = sin internet, parpadeo rápido = alerta activa.
 void updateLed() {
-#ifdef RGB_BUILTIN
+#if defined(PIN_STATUS_LED) || !defined(RGB_BUILTIN)
+#ifdef PIN_STATUS_LED
+  static bool init = false;
+  if (!init) {
+    pinMode(PIN_STATUS_LED, OUTPUT);
+    init = true;
+  }
+  const uint32_t t = millis();
+  bool on;
+  if (alerts::anyActive()) {
+    on = (t / 125) % 2;
+  } else {
+    switch (cloud::state()) {
+      case cloud::State::Online: on = true; break;
+      case cloud::State::Connecting: on = (t / 500) % 2; break;
+      default: on = (t % 2000) < 100; break;
+    }
+  }
+  digitalWrite(PIN_STATUS_LED, on ? HIGH : LOW);
+#endif
+#else
   static uint32_t last = 0;
   if (millis() - last < 250) return;
   last = millis();

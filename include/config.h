@@ -1,4 +1,4 @@
-// Configuración de hardware de Croak (ESP32-S3).
+// Configuración de hardware de Croak (ESP32 clásico o ESP32-S3; se elige al compilar).
 // Todo lo que depende del circuito físico vive aquí: si cambian un pin o una resistencia, solo se toca este archivo.
 #pragma once
 
@@ -7,13 +7,24 @@
 #define CROAK_FW_VERSION "0.1.0"
 
 // --- Pines --------------------------------------------------------------------------------------
-// En el ESP32-S3 solo el ADC1 (GPIO 1–10) funciona con el WiFi encendido. No usar GPIO 0, 3, 45 ni 46
-// (pines de arranque), 19 y 20 (USB), ni 26–37 (memoria flash/PSRAM en muchos módulos).
+// Solo el ADC1 funciona con el WiFi encendido, así que las tres señales analógicas van a pines del ADC1.
+#if CONFIG_IDF_TARGET_ESP32S3
+// ESP32-S3: ADC1 = GPIO 1–10. No usar GPIO 0, 3, 45 ni 46 (arranque), 19 y 20 (USB), ni 26–37 (flash/PSRAM).
 constexpr uint8_t PIN_PH = 4;         // PO del módulo PH-4502C, a través del divisor
 constexpr uint8_t PIN_TURBIDITY = 5;  // salida analógica del SEN0189, a través del divisor
 constexpr uint8_t PIN_TDS = 6;        // salida analógica del SEN0244 (máx. 2.3 V, va directo)
 constexpr uint8_t PIN_TDS_POWER = 7;  // alimenta el SEN0244 (3–6 mA): se enciende solo para medir TDS
 constexpr uint8_t PIN_ONEWIRE = 8;    // DS18B20 opcional (resistencia de ~4.7 kΩ a 3.3 V)
+#else
+// ESP32 clásico (DevKit V1): ADC1 = GPIO 32–39. GPIO 34–39 son solo entrada, ideales para sensores.
+// No usar GPIO 6–11 (memoria flash), ni 0, 2, 12 o 15 para sensores (pines de arranque).
+constexpr uint8_t PIN_PH = 34;         // D34. PO del módulo PH-4502C, a través del divisor
+constexpr uint8_t PIN_TURBIDITY = 35;  // D35. Salida analógica del SEN0189, a través del divisor
+constexpr uint8_t PIN_TDS = 32;        // D32. Salida analógica del SEN0244 (máx. 2.3 V, va directo)
+constexpr uint8_t PIN_TDS_POWER = 25;  // D25. Alimenta el SEN0244 (3–6 mA): se enciende solo para medir TDS
+constexpr uint8_t PIN_ONEWIRE = 4;     // D4. DS18B20 opcional (resistencia de ~4.7 kΩ a 3.3 V)
+constexpr uint8_t PIN_STATUS_LED = 2;  // LED azul de la placa
+#endif
 
 // --- Divisores de voltaje -----------------------------------------------------------------------
 // Relación = R_abajo / (R_arriba + R_abajo). El firmware divide entre esta relación para recuperar
@@ -25,7 +36,7 @@ constexpr float TDS_DIVIDER = 1.0f;                           // sin divisor
 // --- Adquisición --------------------------------------------------------------------------------
 constexpr uint16_t ADC_SAMPLES = 64;          // muestras por lectura; se promedia la mitad central
 constexpr uint16_t ADC_SAMPLE_GAP_US = 1500;  // separación entre muestras
-constexpr float ADC_SATURATION_MV = 3000.0f;  // por encima: lectura saturada (el ADC del S3 llega a ~3.1 V)
+constexpr float ADC_SATURATION_MV = 3000.0f;  // por encima: lectura saturada (el ADC llega a ~3.1 V con 11 dB)
 constexpr float ADC_NO_SIGNAL_MV = 15.0f;     // por debajo: sensor desconectado o sin alimentación
 constexpr uint32_t TDS_SETTLE_MS = 1000;      // espera tras encender el TDS antes de medirlo
 constexpr float ASSUMED_TEMP_C = 25.0f;       // se usa si no hay DS18B20 conectado
