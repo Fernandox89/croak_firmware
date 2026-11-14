@@ -14,6 +14,7 @@
 #include "cloud.h"
 #include "config.h"
 #include "console.h"
+#include "diag.h"
 #include "sensors.h"
 #include "settings.h"
 
@@ -94,6 +95,7 @@ void setup() {
   delay(300);
   Serial.printf("\nCroak %s — escribe \"ayuda\" para ver los comandos\n", CROAK_FW_VERSION);
 
+  diag::begin();
   settings::begin();
   calib::load();
   alerts::begin();

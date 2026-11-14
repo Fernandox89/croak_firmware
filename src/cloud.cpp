@@ -12,6 +12,7 @@
 #include "alerts.h"
 #include "calibration.h"
 #include "config.h"
+#include "diag.h"
 #include "secrets_include.h"
 #include "settings.h"
 
@@ -165,6 +166,7 @@ void ensureWifi() {
   WiFi.setAutoReconnect(true);
   WiFi.begin(ssid.c_str(), settings::wifiPassword().c_str());
   WiFi.setTxPower(WIFI_TX_POWER);
+  diag::reach(diag::WifiStarted);
 }
 
 void ensureTime() {
@@ -300,7 +302,9 @@ void networkTask(void*) {
       }
     }
 
-    if (WiFi.status() != WL_CONNECTED || !firebaseConfigured()) continue;
+    if (WiFi.status() != WL_CONNECTED) continue;
+    diag::reach(diag::WifiConnected);
+    if (!firebaseConfigured()) continue;
     ensureTime();
     if (!ensureAuth()) {
       currentState = cloud::State::Error;
@@ -312,6 +316,7 @@ void networkTask(void*) {
     pollConfig();
     pushStatus();
     currentState = ok ? cloud::State::Online : cloud::State::Error;
+    if (ok) diag::reach(diag::CloudOk);
   }
 }
 
@@ -321,6 +326,13 @@ namespace cloud {
 
 void begin() {
   queue = xQueueCreate(8, sizeof(Reading));
+  WiFi.onEvent(
+      [](WiFiEvent_t, WiFiEventInfo_t info) {
+        const uint8_t reason = info.wifi_sta_disconnected.reason;
+        Serial.printf("[cloud] WiFi desconectado, motivo %u\n", reason);
+        diag::wifiDisconnected(reason);
+      },
+      ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   if (esp_reset_reason() == ESP_RST_BROWNOUT) {
     // La fuente no aguantó el pico del WiFi. Se da tiempo para usar la consola antes del siguiente intento.
     wifiStartDelayMs = WIFI_BROWNOUT_DELAY_MS;
