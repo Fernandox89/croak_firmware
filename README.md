@@ -1,6 +1,6 @@
 # Croak — firmware
 
-Firmware del prototipo de Croak para **ESP32 clásico** (DevKit V1 / ESP32-WROOM-32, la placa del prototipo) o **ESP32-S3**. Mide pH, turbidez y TDS, sube las lecturas a Firebase Realtime Database y avisa por Telegram cuando un valor sale del intervalo configurado.
+Firmware del prototipo de Croak para **ESP32-C3 SuperMini** (la placa del prototipo), **ESP32 clásico** (DevKit V1) o **ESP32-S3**. Mide pH, turbidez y TDS, sube las lecturas a Firebase Realtime Database y avisa por Telegram cuando un valor sale del intervalo configurado.
 
 > Croak es un monitor de indicadores, no un laboratorio. pH, turbidez y TDS no bastan para decir que el agua es potable.
 
@@ -19,23 +19,23 @@ Firmware del prototipo de Croak para **ESP32 clásico** (DevKit V1 / ESP32-WROOM
 
 ## Conexiones
 
-| Señal | ESP32 clásico (prototipo) | ESP32-S3 | Notas |
-|---|---|---|---|
-| pH (PO del PH-4502C) | GPIO 34 (D34) | GPIO 4 | Divisor: **15 kΩ** de PO al pin, **22 kΩ** del pin a GND, y 100 nF del pin a GND |
-| Turbidez (A del SEN0189) | GPIO 35 (D35) | GPIO 5 | Divisor: **22 kΩ** arriba, **39 kΩ** abajo, y 100 nF a GND |
-| TDS (A del SEN0244) | GPIO 32 (D32) | GPIO 6 | Directo (máx. 2.3 V), con 100 nF a GND |
-| Alimentación del TDS (+) | GPIO 25 (D25) | GPIO 7 | El módulo consume 3–6 mA; el GPIO lo enciende solo al medir |
-| DS18B20 (datos), opcional | GPIO 4 (D4) | GPIO 8 | Resistencia de ~4.7 kΩ a 3.3 V (sirven tres de 15 kΩ en paralelo ≈ 5 kΩ) |
-| PH-4502C y SEN0189 (V+) | VIN (5 V del USB) | 5V | **Nunca** a 3.3 V ni a un GPIO |
-| Todas las tierras | GND | GND | GND común entre la fuente, los módulos y el ESP32 |
+| Señal | ESP32-C3 SuperMini (prototipo) | ESP32 clásico | ESP32-S3 | Notas |
+|---|---|---|---|---|
+| pH (PO del PH-4502C) | GPIO 3 | GPIO 34 (D34) | GPIO 4 | Divisor: en C3 **10 kΩ / 10 kΩ**; en los demás **15 kΩ** de PO al pin y **22 kΩ** del pin a GND. 100 nF del pin a GND opcional |
+| Turbidez (A del SEN0189) | GPIO 4 | GPIO 35 (D35) | GPIO 5 | Divisor: en C3 **10 kΩ / 10 kΩ**; en los demás **22 kΩ** arriba y **39 kΩ** abajo |
+| TDS (A del SEN0244) | GPIO 1 | GPIO 32 (D32) | GPIO 6 | Directo (máx. 2.3 V) |
+| Alimentación del TDS (+) | GPIO 10 | GPIO 25 (D25) | GPIO 7 | El módulo consume 3–6 mA; el GPIO lo enciende solo al medir |
+| DS18B20 (datos), opcional | GPIO 7 | GPIO 4 (D4) | GPIO 8 | Resistencia de ~4.7 kΩ a 3.3 V |
+| PH-4502C y SEN0189 (V+) | 5V | VIN | 5V | 5 V del USB. **Nunca** a 3.3 V ni a un GPIO |
+| Todas las tierras | GND | GND | GND | GND común entre la fuente, los módulos y el ESP32 |
 
-En el ESP32 clásico no conectes nada a GPIO 6–11 (son de la memoria flash) y evita GPIO 0, 2, 12 y 15 para sensores (pines de arranque). Solo se conecta a WiFi de **2.4 GHz**.
+El ADC del ESP32-C3 solo lee bien hasta ~2.5 V: por eso sus divisores son a la mitad. En el C3 no uses GPIO 2, 8 y 9 para sensores (pines de arranque); su LED azul está en GPIO 8. En el ESP32 clásico no conectes nada a GPIO 6–11 (son de la memoria flash) y evita GPIO 0, 2, 12 y 15 para sensores (pines de arranque). Todas solo se conectan a WiFi de **2.4 GHz**, en los canales 1 a 11.
 
-LED de estado del ESP32 clásico (LED azul de la placa): fijo = en línea; parpadeo lento = conectando; destello cada 2 s = sin internet; parpadeo rápido = alerta activa. En el ESP32-S3 se usa el LED RGB.
+LED de estado del ESP32-C3 y del ESP32 clásico (LED azul de la placa, si lo tiene): fijo = en línea; parpadeo lento = conectando; destello cada 2 s = sin internet; parpadeo rápido = alerta activa. En el ESP32-S3 se usa el LED RGB.
 
 Antes de conectar el ESP32, mide con el multímetro el voltaje que llega a cada pin: **no debe pasar de 3.0 V**. No uses diodos Zener en las entradas: empiezan a conducir antes de 3.3 V y deforman la lectura.
 
-`pio run` compila para el ESP32 clásico; para un ESP32-S3 agrega `-e esp32s3`. Si cambias un pin o una resistencia, edita solo `include/config.h`.
+`pio run` compila para el ESP32 clásico; para el C3 agrega `-e esp32c3` (aparece como `/dev/ttyACM0`) y para el S3 `-e esp32s3`. Si la placa se reinicia con `Brownout detector was triggered` al encender el WiFi, la alimentación de la placa no aguanta el pico: el comando `diag` muestra la causa de cada reinicio. Si cambias un pin o una resistencia, edita solo `include/config.h`.
 
 ## Instalación
 

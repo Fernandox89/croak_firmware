@@ -48,6 +48,9 @@ void updateLed() {
       default: on = (t % 2000) < 100; break;
     }
   }
+#ifdef STATUS_LED_ACTIVE_LOW
+  on = !on;
+#endif
   digitalWrite(PIN_STATUS_LED, on ? HIGH : LOW);
 #endif
 #else
