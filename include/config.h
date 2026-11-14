@@ -4,7 +4,7 @@
 
 #include <Arduino.h>
 
-#define CROAK_FW_VERSION "0.1.0"
+#define CROAK_FW_VERSION "0.2.0"
 
 // --- Pines --------------------------------------------------------------------------------------
 // Solo el ADC1 funciona con el WiFi encendido, así que las tres señales analógicas van a pines del ADC1.
