@@ -5,6 +5,10 @@
 
 #include <Arduino.h>
 
+#ifdef CROAK_DISABLE_BROWNOUT
+#include "soc/rtc_cntl_reg.h"
+#endif
+
 #include "alerts.h"
 #include "calibration.h"
 #include "cloud.h"
@@ -81,6 +85,11 @@ void measureAndSubmit() {
 }  // namespace
 
 void setup() {
+#ifdef CROAK_DISABLE_BROWNOUT
+  // Solo para alimentaciones débiles (cable o puerto USB que no aguantan el pico del WiFi). Sin el
+  // detector, una caída de voltaje puede causar fallas raras en vez de un reinicio limpio.
+  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
+#endif
   Serial.begin(115200);
   delay(300);
   Serial.printf("\nCroak %s — escribe \"ayuda\" para ver los comandos\n", CROAK_FW_VERSION);
